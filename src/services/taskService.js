@@ -1,7 +1,9 @@
 import { INITIAL_FALLBACK_TASKS } from '../constants/taskConstants';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const FORCE_LOCAL_STORAGE = import.meta.env.VITE_STORAGE_MODE === 'local';
 const STORAGE_KEY = 'life_dashboard_tasks_v1';
+let apiUnavailable = FORCE_LOCAL_STORAGE;
 
 class ApiValidationError extends Error {
   constructor(message) {
@@ -40,6 +42,10 @@ function generateLocalId() {
 }
 
 async function requestApi(endpoint, options = {}) {
+  if (apiUnavailable) {
+    throw new Error('API_UNAVAILABLE');
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 3500);
 
@@ -55,16 +61,20 @@ async function requestApi(endpoint, options = {}) {
 
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
+      apiUnavailable = true;
       throw new Error('NON_JSON_RESPONSE');
     }
 
     const payload = await response.json();
 
     if (!response.ok) {
-      if (response.status >= 400 && response.status < 500) {
+      if (response.status >= 400 && response.status < 500 && payload?.success === false) {
         throw new ApiValidationError(payload.message || 'Permintaan tidak valid.');
       }
-      throw new Error(payload.message || 'Gagal menghubungi server API.');
+      if (response.status === 404) {
+        apiUnavailable = true;
+      }
+      throw new Error(payload?.message || 'Gagal menghubungi server API.');
     }
 
     return payload;

@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.env
+pengumpulan
+webdev_Assignment.docx
+server/data/tasks.json
