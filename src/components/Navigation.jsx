@@ -1,25 +1,88 @@
-export default function Navigation() {
+import { useState } from 'react';
+
+const NAV_ITEMS = [
+  { id: 'jadwal', label: 'Jadwal', icon: 'event_note', href: '#jadwal' },
+  { id: 'fokus', label: 'Fokus', icon: 'hourglass_top', href: '#fokus' },
+  { id: 'tautan', label: 'Tautan', icon: 'grid_view', href: '#tautan' },
+];
+
+export default function Navigation({ activeTaskCount = 0 }) {
+  const [activeTab, setActiveTab] = useState('jadwal');
+
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="hidden md:flex justify-between items-center w-full px-gutter h-20 max-w-container-max mx-auto bg-surface dark:bg-surface border-b-4 border-on-surface z-50 relative">
-        <div className="text-headline-md font-headline-md font-black tracking-tighter text-primary uppercase">life dashboard</div>
+      <nav
+        aria-label="Navigasi utama"
+        className="hidden md:flex justify-between items-center w-full px-gutter h-20 max-w-container-max mx-auto bg-surface border-b-4 border-on-surface z-40 relative"
+      >
+        <a
+          href="#"
+          className="flex items-center gap-2.5 text-headline-md font-headline-md font-black tracking-tighter text-primary uppercase"
+        >
+          <span className="w-9 h-9 rounded-lg bg-primary text-on-primary brutalist-border flex items-center justify-center">
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+              dashboard_customize
+            </span>
+          </span>
+          <span>Life Dashboard</span>
+        </a>
+
+        <div className="flex items-center gap-3">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setActiveTab(item.id)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border-2 border-on-surface bg-surface-container-lowest hover:bg-secondary-container text-xs font-bold uppercase transition-colors"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
+              {item.id === 'jadwal' && activeTaskCount > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-primary text-on-primary text-[10px]">
+                  {activeTaskCount}
+                </span>
+              )}
+            </a>
+          ))}
+        </div>
       </nav>
 
-      {/* Mobile Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface dark:bg-surface-dim border-t-4 border-on-surface dark:border-on-surface-variant">
-        <a className="flex flex-col items-center justify-center bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container rounded-xl p-2 scale-110 border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(30,27,27,1)]" href="#">
-          <span className="material-symbols-outlined" style={{fontVariationSettings: '"FILL" 1'}}>hourglass_top</span>
-          <span className="text-label-bold font-label-bold text-[10px] mt-1">Focus</span>
-        </a>
-        <a className="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-2 hover:bg-surface-variant rounded-xl" href="#">
-          <span className="material-symbols-outlined">task_alt</span>
-          <span className="text-label-bold font-label-bold text-[10px] mt-1">To-Do</span>
-        </a>
-        <a className="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-2 hover:bg-surface-variant rounded-xl" href="#">
-          <span className="material-symbols-outlined">grid_view</span>
-          <span className="text-label-bold font-label-bold text-[10px] mt-1">Links</span>
-        </a>
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Navigasi mobile"
+        className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-3 py-2.5 bg-surface border-t-4 border-on-surface"
+      >
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center justify-center min-w-[76px] py-1.5 px-3 rounded-xl transition-all ${
+                isActive
+                  ? 'bg-primary text-on-primary border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(30,27,27,1)] -translate-y-0.5'
+                  : 'text-on-surface-variant hover:bg-surface-variant'
+              }`}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{
+                  fontSize: '20px',
+                  fontVariationSettings: isActive ? '"FILL" 1' : '"FILL" 0',
+                }}
+              >
+                {item.icon}
+              </span>
+              <span className="text-[10px] font-bold uppercase mt-0.5">
+                {item.label}
+              </span>
+            </a>
+          );
+        })}
       </nav>
     </>
   );
